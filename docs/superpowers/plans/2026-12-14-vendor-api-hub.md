@@ -6,7 +6,7 @@
 
 **Architecture:** npm workspaces 모노레포. `apps/hub`(Next.js App Router)가 UI·REST·가짜 벤더 API·주기 호출을 모두 담당. DB는 Supabase Postgres, 모든 서버 쿼리는 `pg`로 트랜잭션 안에서 `request.jwt.claims`를 설정해 RLS가 운영자/API키 양쪽을 동일하게 격리. 로그인만 Supabase Auth. `apps/mes-assistant`는 허브 REST v1을 API 키로만 호출.
 
-**Tech Stack:** Node 22, TypeScript, Next.js 15, `pg`, `@supabase/ssr`, Tailwind, Vitest, PostgreSQL 16(로컬 테스트), Supabase(무료 플랜).
+**Tech Stack:** Node 22, TypeScript, Next.js 15, `@opennextjs/cloudflare`, `pg`, `@supabase/ssr`, Tailwind, Vitest, PostgreSQL 16(로컬 테스트), Supabase(무료 플랜), Cloudflare Workers.
 
 **Spec:** `docs/superpowers/specs/2026-12-14-vendor-api-hub-design.md`
 
@@ -211,7 +211,8 @@ docs/scheduled-search-task.md    예약 작업 프롬프트·설정
 ## Task 12: 배포 (P0 끝)
 
 - [ ] Supabase: 사용자 개인 조직에 무료 프로젝트 생성(MCP `create_project`, 비용 확인 후), 마이그레이션 적용, Auth에 운영자 사용자 생성(사용자 직접 또는 안내), `seed-demo.ts` + `backfill.ts` 실행.
-- [ ] 호스팅: Vercel 계정이 필요(사용자 확인 필요 — 열린 항목). 허브·어시스턴트 2개 프로젝트, env: `DATABASE_URL`(pooler 6543), `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `CREDENTIALS_ENC_KEY`, `CRON_SECRET`, `HUB_BASE_URL`, `HUB_API_KEY`. Vercel Cron 1시간(`vercel.json`). (Hobby 플랜 cron은 일 1회 제한 → 그 경우 pg_cron + `pg_net`으로 `/api/cron/pull` 호출로 대체)
+- [ ] 호스팅(사용자 결정): Cloudflare Workers, `@opennextjs/cloudflare`. 허브 = 기존 워커 `amplab` 덮어쓰기 → https://amplab.radiostar11.workers.dev/ (현재 Hello World). 어시스턴트 = 새 워커 `amplab-assistant` → https://amplab-assistant.radiostar11.workers.dev/. 주기 호출 = 작은 워커 `amplab-cron`(Cron Trigger `0 * * * *`, `scheduled`에서 허브 `/api/cron/pull` 호출). `wrangler.jsonc`에 `compatibility_flags: ["nodejs_compat"]`. 비밀은 `wrangler secret put`: `DATABASE_URL`(Supabase pooler 6543, IPv4), `CREDENTIALS_ENC_KEY`, `CRON_SECRET`, `INTERNAL_TOKEN`, `HUB_API_KEY`; vars: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `HUB_BASE_URL`. Cloudflare API 토큰은 `request_credential`(api.cloudflare.com)로 받는다.
+- [ ] 제약: Workers 무료 플랜은 요청당 CPU 10ms·워커 3MiB(압축) 제한 → 배포 후 주요 페이지 5회씩 호출해 1102 오류 없는지 확인. 초과 시 유료($5/월) 전환이 유일한 확실한 해법(사용자 결정 필요).
 - [ ] 리허설 체크리스트 `docs/demo-runbook.md`: 시연 순서(CRM → 협력사 연결 → 지금 호출 → 어시스턴트 질문 4개 → 리스크 1장), 전날 Supabase 일시정지 확인.
 
 ## Task 13 (P1): 자체 API 관리 화면 + MCP
