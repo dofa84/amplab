@@ -12,8 +12,8 @@ function Bars({ data }: { data: { x: string; y: number }[] }) {
     <div className="flex items-end gap-[2px] h-28 overflow-x-auto pt-2">
       {data.map((d) => (
         <div key={d.x} title={`${d.x}: ${d.y}`} className="flex flex-col items-center shrink-0" style={{ width: w }}>
-          <div className="w-full bg-sky-600 rounded-t" style={{ height: `${(d.y / max) * 88}px` }} />
-          {data.length <= 12 && <span className="text-[9px] text-slate-500 truncate w-full text-center">{d.x}</span>}
+          <div className="w-full bg-ink" style={{ height: `${(d.y / max) * 88}px` }} />
+          {data.length <= 12 && <span className="text-[9px] text-mute truncate w-full text-center">{d.x}</span>}
         </div>
       ))}
     </div>
@@ -25,23 +25,23 @@ function AnswerView({ a }: { a: Answer }) {
   return (
     <div className="space-y-3">
       <div className="flex gap-1">
-        <span className="text-[10px] bg-slate-100 text-slate-600 rounded px-1.5">응답 문장은 템플릿, 데이터는 허브 API 실조회</span>
-        {a.simulated && <span className="text-[10px] bg-amber-100 text-amber-900 rounded px-1.5">시뮬레이션 데이터</span>}
+        <span className="inline-flex items-center gap-1 text-[10px] border border-line bg-field text-sub rounded-sm px-1.5 py-0.5"><i className="inline-block size-1.5 bg-rule" />응답 문장은 템플릿, 데이터는 허브 API 실조회</span>
+        {a.simulated && <span className="inline-flex items-center gap-1 text-[10px] border border-line bg-field text-ink rounded-sm px-1.5 py-0.5"><i className="inline-block size-1.5 bg-caution" />시뮬레이션 데이터</span>}
       </div>
-      <p className="leading-relaxed">{a.text}</p>
+      <p className="leading-relaxed text-[15px]">{a.text}</p>
       {a.chart && a.chart.length > 0 && <Bars data={a.chart} />}
       {cols.length > 0 && (
-        <table className="text-xs w-full">
-          <thead><tr>{cols.map((c) => <th key={c} className="text-left font-medium text-slate-500 border-b py-1 pr-3">{c}</th>)}</tr></thead>
-          <tbody>{a.table.map((r, i) => <tr key={i}>{cols.map((c) => <td key={c} className="py-1 pr-3 border-b border-slate-100">{String(r[c])}</td>)}</tr>)}</tbody>
+        <table className="text-xs w-full border-t-2 border-ink">
+          <thead><tr>{cols.map((c) => <th key={c} className="text-left font-medium text-mute border-b border-rule py-1.5 pr-3">{c}</th>)}</tr></thead>
+          <tbody>{a.table.map((r, i) => <tr key={i}>{cols.map((c) => <td key={c} className="py-1.5 pr-3 border-b border-line tabular-nums">{String(r[c])}</td>)}</tr>)}</tbody>
         </table>
       )}
       <details className="text-xs">
-        <summary className="cursor-pointer text-slate-500">호출한 API 보기 ({a.calls.length})</summary>
+        <summary className="cursor-pointer text-sub hover:text-ink">호출한 API 보기 ({a.calls.length})</summary>
         {a.calls.map((c, i) => (
           <div key={i} className="mt-2">
             <p className="font-mono text-[11px] break-all"><b>{c.method}</b> {c.url} → {c.status}</p>
-            <pre className="bg-slate-900 text-slate-100 rounded p-2 mt-1 max-h-48 overflow-auto text-[10px]">{JSON.stringify(c.body, null, 2)}</pre>
+            <pre className="bg-ink text-paper rounded-sm p-3 mt-1 max-h-48 overflow-auto text-[10px]">{JSON.stringify(c.body, null, 2)}</pre>
           </div>
         ))}
       </details>
@@ -72,35 +72,35 @@ export function Chat({ factories }: { factories: Factory[] }) {
     <div className="flex-1 flex flex-col pb-4">
       <div className="flex-1 space-y-4 pb-4">
         {msgs.length === 0 && (
-          <div className="bg-white rounded-xl p-6 text-sm text-slate-600">
-            <p className="font-medium text-slate-900 mb-1">비전검사 데이터에 대해 물어보세요.</p>
+          <div className="bg-surface rounded-md p-7 text-sm text-sub">
+            <p className="text-[22px] font-bold text-ink mb-2 tracking-tight"><span className="mark">비전검사</span> 데이터에 대해 물어보세요.</p>
             <p>아래 질문 버튼을 누르면 AMPLAB 허브의 판틀용 API를 실제로 호출해 답합니다. 자연어 입력은 LLM 연결 후 활성화됩니다.</p>
           </div>
         )}
         {msgs.map((m, i) =>
-          m.role === "user" ? <div key={i} className="ml-auto max-w-[75%] bg-sky-700 text-white rounded-2xl rounded-br-sm px-4 py-2 text-sm w-fit">{m.text}</div>
-          : m.role === "bot" ? <div key={i} className="max-w-[90%] bg-white rounded-2xl rounded-bl-sm px-4 py-3 text-sm"><AnswerView a={m.a} /></div>
-          : <div key={i} className="bg-red-50 text-red-800 rounded p-3 text-sm">{m.text}</div>)}
-        {busy && <div className="text-xs text-slate-500">허브 API 조회 중…</div>}
+          m.role === "user" ? <div key={i} className="ml-auto max-w-[75%] bg-ink text-paper rounded-sm px-4 py-2.5 text-sm w-fit font-medium">{m.text}</div>
+          : m.role === "bot" ? <div key={i} className="max-w-[90%] bg-surface border-l-4 border-pg rounded-sm px-5 py-4 text-sm"><AnswerView a={m.a} /></div>
+          : <div key={i} className="border-l-4 border-bad bg-surface p-3 text-sm">{m.text}</div>)}
+        {busy && <div className="flex items-center gap-2 text-xs text-sub"><i className="inline-block size-2 bg-pg animate-pulse" />허브 API 조회 중…</div>}
       </div>
-      <div className="sticky bottom-0 bg-[#eef1f4] pt-2 space-y-2">
+      <div className="sticky bottom-0 bg-paper pt-3 pb-2 space-y-3 border-t border-rule">
         <div className="flex gap-2 text-sm">
-          <select value={factoryId} onChange={(e) => setFactoryId(e.target.value)} className="border rounded px-2 py-1 bg-white">
+          <select value={factoryId} onChange={(e) => setFactoryId(e.target.value)} className="h-9 border border-line rounded-sm px-2.5 bg-field focus:border-ink focus:outline-none">
             {factories.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
           </select>
-          <select value={lineId} onChange={(e) => setLineId(e.target.value)} className="border rounded px-2 py-1 bg-white">
+          <select value={lineId} onChange={(e) => setLineId(e.target.value)} className="h-9 border border-line rounded-sm px-2.5 bg-field focus:border-ink focus:outline-none">
             {lines.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
           </select>
         </div>
         <div className="flex flex-wrap gap-2">
           {PRESETS.map((p) => (
             <button key={p.id} disabled={busy || !factoryId} onClick={() => ask(p.id, p.label)}
-              className="text-sm bg-white border border-sky-200 hover:border-sky-500 rounded-full px-3 py-1.5 disabled:opacity-50">
+              className="text-sm bg-field border border-rule hover:border-ink hover:bg-pg rounded-sm px-3 py-2 font-medium disabled:opacity-50 transition-colors">
               {p.label.replace("{라인}", lineName)}
             </button>
           ))}
         </div>
-        <input disabled placeholder="자유 질문 입력 — LLM 연결 시 활성화" className="w-full border rounded-lg px-3 py-2 bg-slate-100 text-sm" />
+        <input disabled placeholder="자유 질문 입력 — LLM 연결 시 활성화" className="w-full h-10 border border-line rounded-sm px-3 bg-surface text-sm placeholder:text-mute" />
       </div>
     </div>
   );

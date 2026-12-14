@@ -16,15 +16,18 @@ export default async function Page() {
     error = e instanceof Error ? e.message : "허브에 연결할 수 없습니다";
   }
   return (
-    <main className="min-h-screen flex flex-col max-w-4xl mx-auto px-4">
-      <header className="py-4 flex items-center justify-between">
-        <div>
-          <p className="text-[10px] tracking-[0.3em] text-slate-500">CONCEPT DEMO</p>
-          <h1 className="text-lg font-semibold">MES AI 어시스턴트</h1>
+    <main className="min-h-screen flex flex-col max-w-4xl mx-auto px-6">
+      <header className="mt-8 border-t-4 border-ink pt-5 pb-6 flex items-start justify-between">
+        <div className="flex items-center gap-3">
+          <span className="relative size-9 bg-ink"><i className="absolute right-0 top-0 size-1/3 bg-pg" /></span>
+          <div className="leading-tight">
+            <p className="text-[10px] font-bold tracking-[0.25em] text-sub">CONCEPT DEMO</p>
+            <h1 className="text-xl font-bold"><span className="mark">MES AI</span> 어시스턴트</h1>
+          </div>
         </div>
-        <p className="text-xs bg-white border rounded px-2 py-1 text-slate-600">판틀 공식 제품 아님 · 입사 과제 컨셉 데모</p>
+        <p className="flex items-center gap-2 text-xs text-sub"><i className="inline-block size-2 bg-pg" />판틀 공식 제품 아님 · 입사 과제 컨셉 데모</p>
       </header>
-      {error ? <p className="bg-red-50 text-red-800 rounded p-4 text-sm">허브 연결 오류: {error}</p> : <Chat factories={factories} />}
+      {error ? <p className="border-l-4 border-bad bg-surface p-4 text-sm">허브 연결 오류: {error}</p> : <Chat factories={factories} />}
     </main>
   );
 }

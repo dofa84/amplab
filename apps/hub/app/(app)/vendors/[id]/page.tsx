@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { asOperator } from "@/lib/session";
 import { getVendor, STATUSES, STATUS_LABEL } from "@/lib/vendors";
-import { Badge, Card, PageHeader, STATUS_TONE, inputCls, btnCls, fmtDate } from "@/components/ui";
+import { Badge, Card, PageHeader, STATUS_TONE, inputCls, areaCls, btnCls, fmtDate } from "@/components/ui";
 import { VendorForm } from "@/components/VendorForm";
 import { updateVendorAction, changeStatusAction, addContactAction, addContactLogAction } from "../actions";
 
@@ -13,37 +13,37 @@ export default async function VendorDetail({ params }: { params: Promise<{ id: s
   const unverified = v.source === "auto_search" && !v.verified;
   return (
     <>
-      <PageHeader title={v.name} sub={v.website ?? undefined}
+      <PageHeader no="01" title={v.name} sub={v.website ?? undefined}
         action={<Badge tone={STATUS_TONE[v.status]}>{STATUS_LABEL[v.status]}</Badge>} />
       {unverified && (
-        <p className="mb-4 text-sm bg-amber-50 border border-amber-200 text-amber-900 rounded p-3">
+        <p className="mb-6 text-sm border-l-4 border-caution bg-surface px-4 py-3">
           자동 검색으로 등록된 미검증 업체입니다. 연락처·고객사 정보는 출처({v.source_url ?? "없음"})를 확인한 뒤 사용하세요.
         </p>
       )}
-      <div className="grid grid-cols-3 gap-4">
-        <div className="col-span-2 space-y-4">
+      <div className="grid grid-cols-3 gap-6">
+        <div className="col-span-2 space-y-6">
           <Card title="기본 정보"><VendorForm action={updateVendorAction.bind(null, id)} v={v} submit="저장" /></Card>
           <Card title="컨택 기록">
             <form action={addContactLogAction.bind(null, id)} className="grid grid-cols-4 gap-2 mb-4">
               <select name="method" className={inputCls}><option value="email">이메일</option><option value="call">전화</option><option value="meeting">미팅</option><option value="other">기타</option></select>
               <input name="next_action" placeholder="다음 액션" className={`${inputCls} col-span-2`} />
               <input name="next_action_due" type="date" className={inputCls} />
-              <textarea name="body" required placeholder="컨택 내용" rows={2} className={`${inputCls} col-span-3`} />
+              <textarea name="body" required placeholder="컨택 내용" rows={2} className={`${areaCls} col-span-3`} />
               <button className={`${btnCls} self-end`}>기록 추가</button>
             </form>
             <ol className="space-y-3">
               {v.logs.map((l) => (
-                <li key={l.id} className="border-l-2 border-stone-300 pl-3 text-sm">
-                  <p className="text-xs text-stone-500">{fmtDate(l.at)} · {l.method} · {l.author_email}</p>
+                <li key={l.id} className="border-l-4 border-pg pl-3 text-sm">
+                  <p className="text-xs text-mute">{fmtDate(l.at)} · {l.method} · {l.author_email}</p>
                   <p className="whitespace-pre-wrap">{l.body}</p>
-                  {l.next_action && <p className="text-xs text-sky-700">다음: {l.next_action} {l.next_action_due ? `(${String(l.next_action_due).slice(0, 10)})` : ""}</p>}
+                  {l.next_action && <p className="text-xs font-semibold text-ink mt-1">다음: {l.next_action} {l.next_action_due ? `(${String(l.next_action_due).slice(0, 10)})` : ""}</p>}
                 </li>
               ))}
-              {v.logs.length === 0 && <li className="text-sm text-stone-400">아직 기록이 없습니다.</li>}
+              {v.logs.length === 0 && <li className="text-sm text-mute">아직 기록이 없습니다.</li>}
             </ol>
           </Card>
         </div>
-        <div className="space-y-4">
+        <div className="space-y-6">
           <Card title="상태 변경">
             <form action={changeStatusAction.bind(null, id)} className="flex gap-2">
               <select name="status" defaultValue={v.status} className={inputCls}>
@@ -51,7 +51,7 @@ export default async function VendorDetail({ params }: { params: Promise<{ id: s
               </select>
               <button className={`${btnCls} mt-1`}>변경</button>
             </form>
-            <ul className="mt-3 text-xs text-stone-500 space-y-1">
+            <ul className="mt-4 text-xs text-sub space-y-1 border-t border-line pt-3">
               {v.history.map((h) => <li key={h.id}>{fmtDate(h.at)} {STATUS_LABEL[h.from_status as keyof typeof STATUS_LABEL] ?? "-"} → {STATUS_LABEL[h.to_status as keyof typeof STATUS_LABEL]} ({h.changed_by})</li>)}
             </ul>
           </Card>
@@ -59,11 +59,11 @@ export default async function VendorDetail({ params }: { params: Promise<{ id: s
             <ul className="space-y-2 mb-3 text-sm">
               {v.contacts.map((p) => (
                 <li key={p.id}>
-                  <p className="font-medium">{p.name ?? "-"} <span className="text-stone-500 font-normal">{p.title}</span> {unverified && <Badge tone="amber">미검증</Badge>}</p>
-                  <p className="text-xs text-stone-600">{[p.email, p.phone].filter(Boolean).join(" · ")}</p>
+                  <p className="font-medium">{p.name ?? "-"} <span className="text-sub font-normal">{p.title}</span> {unverified && <Badge tone="amber">미검증</Badge>}</p>
+                  <p className="text-xs text-sub">{[p.email, p.phone].filter(Boolean).join(" · ")}</p>
                 </li>
               ))}
-              {v.contacts.length === 0 && <li className="text-stone-400">등록된 연락처가 없습니다.</li>}
+              {v.contacts.length === 0 && <li className="text-mute">등록된 연락처가 없습니다.</li>}
             </ul>
             <form action={addContactAction.bind(null, id)} className="space-y-1">
               <input name="name" placeholder="이름" className={inputCls} />

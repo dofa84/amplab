@@ -1,18 +1,28 @@
 @import "tailwindcss";
 
-:root {
-  --background: #f7f7f5;
-  --foreground: #1c1c1a;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+/* Tone & manner after pantl110.co.kr: warm paper gray, charcoal ink, one neon-green accent, square marks, thin rules. */
+@theme {
+  --color-paper: #eeeeea;
+  --color-surface: #f6f6f2;
+  --color-field: #fbfbf8;
+  --color-ink: #2a2f34;
+  --color-sub: #5f6870;
+  --color-mute: #949494;
+  --color-line: #d3d3cd;
+  --color-rule: #a3a3a3;
+  --color-pg: #00e980;
+  --color-pg-deep: #00a35a;
+  --color-caution: #e6c700;
+  --color-bad: #d6402f;
+  --font-sans: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--color-paper);
+  color: var(--color-ink);
   font-family: var(--font-sans);
+  letter-spacing: -0.01em;
 }
+
+/* Green highlighter behind key words, as on the brand site. */
+.mark { background: var(--color-pg); padding: 0 0.15em; }

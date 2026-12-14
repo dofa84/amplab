@@ -4,7 +4,8 @@ import { verifyApiKey, type Scope } from "./apiKeys";
 export async function requireApiKey(req: Request, scope: Scope): Promise<{ tenantId: string } | Response> {
   const h = req.headers.get("authorization") ?? "";
   const k = h.startsWith("Bearer ") ? h.slice(7).trim() : "";
-  const v = k ? await verifyApiKey(k) : null;
+  const u = new URL(req.url);
+  const v = k ? await verifyApiKey(k, `${req.method} ${u.pathname}${u.search}`) : null;
   if (!v) return Response.json({ error: "unauthorized" }, { status: 401 });
   if (!v.scopes.includes(scope)) return Response.json({ error: "forbidden", required_scope: scope }, { status: 403 });
   return { tenantId: v.tenantId };
