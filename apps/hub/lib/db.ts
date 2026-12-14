@@ -1,4 +1,5 @@
 import { Client, Pool, type PoolClient } from "pg";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 
 export const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 5 });
 
@@ -12,7 +13,9 @@ async function acquire(): Promise<{ c: PoolClient; done: () => Promise<void> }> 
     const c = await pool.connect();
     return { c, done: async () => c.release() };
   }
-  const c = new Client({ connectionString: process.env.DATABASE_URL });
+  // Hyperdrive terminates TLS to Supabase and pools connections; a direct TLS socket from Workers to the pooler fails.
+  const hd = (getCloudflareContext().env as { HYPERDRIVE?: { connectionString: string } }).HYPERDRIVE;
+  const c = new Client({ connectionString: hd?.connectionString ?? process.env.DATABASE_URL });
   await c.connect();
   return { c: c as unknown as PoolClient, done: () => c.end() };
 }
