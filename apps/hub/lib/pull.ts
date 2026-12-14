@@ -1,6 +1,5 @@
 import { withClaims } from "./db";
 import { decryptSecret } from "./crypto";
-import { loadMappings } from "./defects";
 import type { VendorSummary } from "./simulator";
 import { GET as mockVendorGET } from "@/app/api/mock-vendor/v1/summaries/route";
 
@@ -59,35 +58,35 @@ export async function pullConnection(
     const lines = (await c.query("select id from lines where factory_id=$1 order by name", [ctx.factory_id])).rows;
     const products = new Map((await c.query("select id, code from products where tenant_id=$1", [ctx.tenant_id])).rows
       .map((p) => [p.code, p.id]));
-    const map = await loadMappings(c, ctx.vendor_id);
-    let n = 0;
-    for (const s of rows) {
-      const line = lines[Number(s.line_ref.replace(/^L/, "")) - 1]?.id;
-      const product = products.get(s.product_code);
-      if (!line || !product) continue;
+    const input = rows.flatMap((s) => {
+      const line_id = lines[Number(s.line_ref.replace(/^L/, "")) - 1]?.id;
+      const product_id = products.get(s.product_code);
+      if (!line_id || !product_id) return [];
       const total = s.defects.reduce((a, d) => a + d.count, 0);
-      const sid = (await c.query(
-        `insert into inspection_summaries(tenant_id,factory_id,line_id,product_id,period_start,period_end,
+      return [{ line_id, product_id, period_start: s.period_start, period_end: s.period_end,
+        inspected: s.inspected, total: Math.min(total, s.inspected), defects: s.defects }];
+    });
+    // One round trip for the whole batch: upsert summaries, replace their defects (raw codes mapped, unmapped → 'other').
+    await c.query(
+      `with input as (
+         select * from jsonb_to_recordset($1::jsonb) as x(line_id uuid, product_id uuid, period_start timestamptz,
+           period_end timestamptz, inspected int, total int, defects jsonb)),
+       up as (
+         insert into inspection_summaries(tenant_id,factory_id,line_id,product_id,period_start,period_end,
            total_inspected,total_defects,connection_id,simulated,received_at)
-         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,now())
+         select $2,$3,line_id,product_id,period_start,period_end,inspected,total,$4,$5,now() from input
          on conflict (connection_id,line_id,product_id,period_start) do update set
            period_end=excluded.period_end, total_inspected=excluded.total_inspected,
            total_defects=excluded.total_defects, simulated=excluded.simulated, received_at=now()
-         returning id`,
-        [ctx.tenant_id, ctx.factory_id, line, product, s.period_start, s.period_end,
-         s.inspected, Math.min(total, s.inspected), connectionId, ctx.simulated])).rows[0].id;
-      await c.query("delete from inspection_summary_defects where summary_id=$1", [sid]);
-      if (s.defects.length) {
-        const vals: unknown[] = [];
-        const ph = s.defects.map((d, i) => {
-          vals.push(sid, ctx.tenant_id, map.get(d.code) ?? "other", d.count, d.code);
-          const b = i * 5;
-          return `($${b + 1},$${b + 2},$${b + 3},$${b + 4},$${b + 5})`;
-        });
-        await c.query(`insert into inspection_summary_defects(summary_id,tenant_id,defect_code,count,vendor_raw_code) values ${ph.join(",")}`, vals);
-      }
-      n++;
-    }
+         returning id, line_id, product_id, period_start),
+       del as (delete from inspection_summary_defects d using up where d.summary_id = up.id)
+       insert into inspection_summary_defects(summary_id,tenant_id,defect_code,count,vendor_raw_code)
+       select up.id, $2, coalesce(m.defect_code, 'other'), (e->>'count')::int, e->>'code'
+         from up join input i on i.line_id = up.line_id and i.product_id = up.product_id and i.period_start = up.period_start
+         cross join jsonb_array_elements(i.defects) e
+         left join vendor_defect_mappings m on m.vendor_id = $6 and m.raw_code = e->>'code'`,
+      [JSON.stringify(input), ctx.tenant_id, ctx.factory_id, connectionId, ctx.simulated, ctx.vendor_id]);
+    const n = input.length;
     await c.query("update connections set status='ok', last_error=null, last_received_at=now() where id=$1", [connectionId]);
     return n;
   });

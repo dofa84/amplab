@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 /** Keeps the Supabase session cookie fresh. Page-level access checks live in requireOperator(). */
 export async function middleware(req: NextRequest) {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const url = process.env.SUPABASE_URL, key = process.env.SUPABASE_ANON_KEY;
   let res = NextResponse.next({ request: req });
   if (!url || !key) return res;
   const sb = createServerClient(url, key, {

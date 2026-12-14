@@ -44,7 +44,7 @@ export async function seedDemo(opts: { adminEmail?: string } = {}): Promise<{ ap
     const cust = await one(c, `insert into tenants(name,kind) values ($1,'customer')
       on conflict (name) do update set kind=excluded.kind returning id`, [DEMO.customerTenant]);
     if (opts.adminEmail) {
-      await c.query(`insert into operator_users(email, role) values ($1,'admin') on conflict (email) do nothing`, [opts.adminEmail]);
+      await c.query(`insert into operator_users(email, role) values ($1,'admin') on conflict (email) do nothing`, [opts.adminEmail.toLowerCase()]);
     }
     const factory = await one(c, `insert into factories(tenant_id,name) values ($1,$2)
       on conflict (tenant_id,name) do update set name=excluded.name returning id`, [cust, DEMO.factory]);

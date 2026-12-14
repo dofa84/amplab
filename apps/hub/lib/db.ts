@@ -1,15 +1,28 @@
-import { Pool, type PoolClient } from "pg";
+import { Client, Pool, type PoolClient } from "pg";
 
 export const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 5 });
 
 export type Claims = { app_role: "operator" | "api_key" | "service"; tenant_id?: string; email?: string };
+
+/** Cloudflare Workers cannot reuse a socket across requests, so there we open one connection per call. */
+const onWorkers = () => typeof navigator !== "undefined" && navigator.userAgent === "Cloudflare-Workers";
+
+async function acquire(): Promise<{ c: PoolClient; done: () => Promise<void> }> {
+  if (!onWorkers()) {
+    const c = await pool.connect();
+    return { c, done: async () => c.release() };
+  }
+  const c = new Client({ connectionString: process.env.DATABASE_URL });
+  await c.connect();
+  return { c: c as unknown as PoolClient, done: () => c.end() };
+}
 
 /**
  * Run fn inside a transaction whose identity is set the way Supabase sets it,
  * so RLS policies decide what the operator / API key may see.
  */
 export async function withClaims<T>(claims: Claims, fn: (c: PoolClient) => Promise<T>): Promise<T> {
-  const c = await pool.connect();
+  const { c, done } = await acquire();
   try {
     await c.query("begin");
     await c.query(claims.app_role === "service" ? "set local role service_role" : "set local role authenticated");
@@ -21,6 +34,6 @@ export async function withClaims<T>(claims: Claims, fn: (c: PoolClient) => Promi
     await c.query("rollback").catch(() => {});
     throw e;
   } finally {
-    c.release();
+    await done().catch(() => {});
   }
 }
