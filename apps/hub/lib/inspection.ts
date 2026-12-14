@@ -66,7 +66,7 @@ export async function querySummaries(
               select dt.category cat, sum(d.count) n from inspection_summary_defects d
                 join defect_types dt on dt.code = d.defect_code
                where d.summary_id in (select id from base b2 where b2.k = b.k) group by dt.category) x), '{}') cats
-           from base b group by b.k, b.lbl order by b.k`, params)).rows;
+           from base b group by b.k, b.lbl order by b.lbl, b.k`, params)).rows;
       groups = rows.map((r) => ({
         key: r.k, label: r.lbl, inspected: Number(r.ins), defects: Number(r.def),
         defect_rate: rate(Number(r.def), Number(r.ins)),
