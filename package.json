@@ -1,0 +1,9 @@
+{
+  "name": "amplab",
+  "private": true,
+  "workspaces": ["apps/*"],
+  "scripts": {
+    "test:db": "bash scripts/test-db.sh",
+    "test": "npm run test:db && npm -w apps/hub run test && npm -w apps/mes-assistant run test"
+  }
+}

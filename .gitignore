@@ -1,0 +1,9 @@
+node_modules/
+.pgtest/
+.superpowers/
+.env
+.env.local
+.dev.vars
+.open-next/
+.wrangler/
+.next/
