@@ -7,6 +7,8 @@
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "workers_dev": true,
   "observability": { "enabled": true },
+  // Run next to the Supabase DB (Seoul): every DB round trip otherwise crosses an ocean.
+  "placement": { "region": "aws:ap-northeast-2" },
   "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "c2c0943f9ca944aea93efcee431a43eb", "localConnectionString": "postgres://postgres@127.0.0.1:54329/amplab_test" }],
   // Secrets (set with `wrangler secret put` or the dashboard): DATABASE_URL, CREDENTIALS_ENC_KEY, CRON_SECRET, INTERNAL_TOKEN
   "vars": {

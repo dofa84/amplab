@@ -6,6 +6,7 @@
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "workers_dev": true,
+  "placement": { "region": "aws:ap-northeast-2" },
   "services": [{ "binding": "HUB", "service": "amplab" }],
   // Secret: HUB_API_KEY
   "vars": { "HUB_BASE_URL": "https://amplab.radiostar11.workers.dev" }

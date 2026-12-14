@@ -1,4 +1,4 @@
-import { Client, Pool, type PoolClient } from "pg";
+import { Client, Pool, escapeLiteral, type PoolClient } from "pg";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 
 export const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 5 });
@@ -27,9 +27,9 @@ async function acquire(): Promise<{ c: PoolClient; done: () => Promise<void> }> 
 export async function withClaims<T>(claims: Claims, fn: (c: PoolClient) => Promise<T>): Promise<T> {
   const { c, done } = await acquire();
   try {
-    await c.query("begin");
-    await c.query(claims.app_role === "service" ? "set local role service_role" : "set local role authenticated");
-    await c.query("select set_config('request.jwt.claims', $1, true)", [JSON.stringify(claims)]);
+    // One round trip for the whole preamble: on Workers every round trip crosses Hyperdrive.
+    const role = claims.app_role === "service" ? "service_role" : "authenticated";
+    await c.query(`begin; set local role ${role}; select set_config('request.jwt.claims', ${escapeLiteral(JSON.stringify(claims))}, true)`);
     const out = await fn(c);
     await c.query("commit");
     return out;

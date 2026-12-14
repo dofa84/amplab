@@ -16,7 +16,8 @@ export async function middleware(req: NextRequest) {
       },
     },
   });
-  await sb.auth.getUser();
+  // Refreshes an expired session; verifies the JWT locally rather than calling the Auth server.
+  await sb.auth.getClaims();
   return res;
 }
 
