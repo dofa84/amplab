@@ -1,3 +1,4 @@
+import { normalizeName } from "./normalize";
 import { randomBytes } from "node:crypto";
 import type { PoolClient } from "pg";
 import { withClaims } from "./db";
@@ -31,9 +32,9 @@ async function upsertVendor(c: PoolClient, tenant: string, v: Record<string, unk
   if (found.rows[0]) return found.rows[0].id;
   return one(c, `insert into vendors(tenant_id,name,website,domain_norm,name_norm,industries,categories,main_products,
       known_customers,integration_methods,access_condition,status,source,verified)
-      values ($1,$2,$3,$4,lower($2),$5,$6,$7,$8,$9,$10,$11,'manual',true) returning id`,
+      values ($1,$2,$3,$4,$12,$5,$6,$7,$8,$9,$10,$11,'manual',true) returning id`,
     [tenant, v.name, v.website, v.domain_norm, v.industries, v.categories, v.main_products, v.known_customers,
-     v.integration_methods, v.access_condition, v.status]);
+     v.integration_methods, v.access_condition, v.status, normalizeName(String(v.name))]);
 }
 
 /** Idempotent demo seed. Returns the Pantl API key plaintext only when it was created this run. */

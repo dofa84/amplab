@@ -2,6 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { asOperator, requireOperator } from "@/lib/session";
+import { parseVendorRows, importVendors, MAX_ROWS, type ImportResult } from "@/lib/vendorImport";
 import { createVendor, updateVendor, changeVendorStatus, addContact, addContactLog, type Status, type VendorInput } from "@/lib/vendors";
 
 function vendorInput(f: FormData): VendorInput {
@@ -44,4 +45,19 @@ export async function addContactLogAction(id: string, f: FormData) {
     next_action: String(f.get("next_action") ?? ""), next_action_due: String(f.get("next_action_due") ?? "") || undefined,
   }));
   revalidatePath(`/vendors/${id}`);
+}
+
+
+/** Rows come from the browser's sheet parse; they are re-validated here, never trusted. */
+export async function importVendorsAction(rows: Record<string, unknown>[]): Promise<ImportResult | { error: string }> {
+  const op = await requireOperator();
+  if (!Array.isArray(rows)) return { error: "잘못된 요청입니다" };
+  if (rows.length > MAX_ROWS + 50) return { error: `한 번에 ${MAX_ROWS}행까지 등록할 수 있습니다` };
+  try {
+    const res = await asOperator((c) => importVendors(c, op.email, parseVendorRows(rows)));
+    revalidatePath("/vendors");
+    return res;
+  } catch (e) {
+    return { error: (e as Error).message };
+  }
 }
