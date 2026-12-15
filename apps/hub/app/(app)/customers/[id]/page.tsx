@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { asOperator } from "@/lib/session";
+import { listCredentials } from "@/lib/customerCredentials";
+import { CustomerCredentials } from "@/components/CustomerCredentials";
 import { getCustomer, STAGES, STAGE_LABEL, STAGE_DESC, LOG_METHODS } from "@/lib/customers";
 import { STATUS_LABEL } from "@/lib/vendors";
 import { Badge, Card, PageHeader, STATUS_TONE, btnCls, ghostBtnCls, inputCls, fmtDate } from "@/components/ui";
@@ -11,8 +13,12 @@ import { changeStageAction, setContactAction, addVendorAction, removeVendorActio
 export default async function CustomerDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
-  const cu = await asOperator((c) => getCustomer(c, id));
-  if (!cu) notFound();
+  const data = await asOperator(async (c) => {
+    const cu = await getCustomer(c, id);
+    return cu ? { cu, creds: await listCredentials(c, id) } : null;
+  });
+  if (!data) notFound();
+  const { cu, creds } = data;
   const matched = cu.vendors.filter((v) => v.match).length;
 
   return (
@@ -108,6 +114,11 @@ export default async function CustomerDetail({ params }: { params: Promise<{ id:
           </Card>
         </div>
       </div>
+
+      <Card title="API 키 · MCP 연동용 자격증명" className="mt-6"
+        aside={<span className="text-xs text-sub">활성 {creds.filter((k) => k.status === "active").length}개{creds.some((k) => k.status === "active" && (k.expiry === "expired" || k.expiry === "expiring")) && <b className="text-bad"> · 만료 주의</b>}</span>}>
+        <CustomerCredentials customerId={id} creds={creds} vendorNames={cu.vendors.map((v) => v.match?.name ?? v.vendor_name)} />
+      </Card>
     </>
   );
 }

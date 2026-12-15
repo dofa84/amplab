@@ -2,6 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { asOperator, requireOperator } from "@/lib/session";
+import { addCredential, rotateCredential, revokeCredential } from "@/lib/customerCredentials";
 import {
   createCustomer, updateCustomer, changeCustomerStage, setCustomerContact, addCustomerLog,
   addCustomerVendor, removeCustomerVendor, type Stage,
@@ -10,7 +11,7 @@ import {
 const s = (f: FormData, k: string) => String(f.get(k) ?? "");
 const input = (f: FormData) => ({ name: s(f, "name"), website: s(f, "website"), main_items: s(f, "main_items") });
 
-export type FormState = { error?: string } | null;
+export type FormState = { error?: string; ok?: number } | null;
 
 export async function createCustomerAction(_: FormState, f: FormData): Promise<FormState> {
   const op = await requireOperator();
@@ -56,4 +57,25 @@ export async function addVendorAction(id: string, f: FormData) {
 }
 export async function removeVendorAction(id: string, linkId: string) {
   await act(id, (a) => asOperator((c) => removeCustomerVendor(c, a, linkId)));
+}
+
+
+export async function addCredentialAction(id: string, _: FormState, f: FormData): Promise<FormState> {
+  try {
+    await act(id, (a) => asOperator((c) => addCredential(c, a, id, {
+      vendor_name: s(f, "vendor_name"), environment: s(f, "environment"), auth_type: s(f, "auth_type"),
+      base_url: s(f, "base_url"), token_url: s(f, "token_url"), scopes: s(f, "scopes"), key: s(f, "key"), secret: s(f, "secret"),
+      expires_at: s(f, "expires_at"), consent_at: s(f, "consent_at"), consent_by: s(f, "consent_by"), memo: s(f, "memo"),
+    })));
+  } catch (e) { return { error: (e as Error).message }; }
+  return { ok: Date.now() };
+}
+export async function rotateCredentialAction(id: string, credId: string, _: FormState, f: FormData): Promise<FormState> {
+  try {
+    await act(id, (a) => asOperator((c) => rotateCredential(c, a, credId, { key: s(f, "key"), secret: s(f, "secret"), expires_at: s(f, "expires_at") })));
+  } catch (e) { return { error: (e as Error).message }; }
+  return { ok: Date.now() };
+}
+export async function revokeCredentialAction(id: string, credId: string) {
+  await act(id, (a) => asOperator((c) => revokeCredential(c, a, credId)));
 }
