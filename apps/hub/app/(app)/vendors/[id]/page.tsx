@@ -1,4 +1,7 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { customersForVendor, STAGE_LABEL } from "@/lib/customers";
+import { StageBadge } from "@/components/StageBadge";
 import { asOperator } from "@/lib/session";
 import { getVendor, STATUSES, STATUS_LABEL } from "@/lib/vendors";
 import { Badge, Card, PageHeader, STATUS_TONE, inputCls, areaCls, btnCls, fmtDate } from "@/components/ui";
@@ -8,13 +11,18 @@ import { updateVendorAction, changeStatusAction, addContactAction, addContactLog
 export default async function VendorDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
-  const v = await asOperator((c) => getVendor(c, id));
-  if (!v) notFound();
+  const data = await asOperator(async (c) => {
+    const v = await getVendor(c, id);
+    return v ? { v, shared: await customersForVendor(c, id) } : null;
+  });
+  if (!data) notFound();
+  const { v, shared } = data;
   const unverified = v.source === "auto_search" && !v.verified;
   return (
     <>
       <PageHeader no="02" title={v.name} sub={v.website ?? undefined}
-        action={<Badge tone={STATUS_TONE[v.status]}>{STATUS_LABEL[v.status]}</Badge>} />
+        action={<div className="flex items-center gap-3"><Badge tone={STATUS_TONE[v.status]}>{STATUS_LABEL[v.status]}</Badge>
+          <Link href={`/vendors/${id}/proposal`} className={btnCls}>제안 메일 작성 →</Link></div>} />
       {unverified && (
         <p className="mb-6 text-sm border-l-4 border-caution bg-surface px-4 py-3">
           자동 검색으로 등록된 미검증 업체입니다. 연락처·고객사 정보는 출처({v.source_url ?? "없음"})를 확인한 뒤 사용하세요.
@@ -44,12 +52,29 @@ export default async function VendorDetail({ params }: { params: Promise<{ id: s
           </Card>
         </div>
         <div className="space-y-6">
+          <Card title="공동 고객사" aside={<span className="text-xs text-sub">{shared.length}곳</span>}>
+            <p className="text-xs text-sub mb-3">고객사 관리에서 이 벤더를 쓴다고 기록된 고객사입니다.</p>
+            <ul>
+              {shared.map((x) => (
+                <li key={x.id} className="border-b border-line py-2.5 last:border-0">
+                  <div className="flex items-center justify-between gap-2">
+                    <Link href={`/customers/${x.id}`} className="font-bold hover:underline underline-offset-2">{x.name}</Link>
+                    <StageBadge stage={x.stage} />
+                  </div>
+                  {x.main_items && <p className="text-xs text-sub mt-0.5">{x.main_items}</p>}
+                  {x.kind === "partial" && <p className="text-[11px] text-caution font-semibold mt-0.5">&lsquo;{x.as}&rsquo;(으)로 기록됨 · 이름 부분 일치, 확인 필요</p>}
+                </li>
+              ))}
+              {shared.length === 0 && <li className="text-sm text-mute py-2">이 벤더를 쓰는 고객사가 아직 없습니다.</li>}
+            </ul>
+            {shared.length > 0 && <p className="text-[11px] text-mute mt-3">{shared.filter((x) => x.stage === "won").length}곳 계약 · {shared.filter((x) => x.stage === "sql").length}곳 {STAGE_LABEL.sql} — 연동 우선순위 근거로 쓰세요.</p>}
+          </Card>
           <Card title="상태 변경">
             <form action={changeStatusAction.bind(null, id)} className="flex gap-2">
               <select name="status" defaultValue={v.status} className={inputCls}>
                 {STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
               </select>
-              <button className={`${btnCls} mt-1`}>변경</button>
+              <button className={`${btnCls} mt-1 whitespace-nowrap shrink-0`}>변경</button>
             </form>
             <ul className="mt-4 text-xs text-sub space-y-1 border-t border-line pt-3">
               {v.history.map((h) => <li key={h.id}>{fmtDate(h.at)} {STATUS_LABEL[h.from_status as keyof typeof STATUS_LABEL] ?? "-"} → {STATUS_LABEL[h.to_status as keyof typeof STATUS_LABEL]} ({h.changed_by})</li>)}

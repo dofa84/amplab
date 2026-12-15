@@ -160,3 +160,23 @@ export async function listCustomers(c: PoolClient, f: { stage?: string; q?: stri
     return { ...r, vendor_count: r.vendor_names.length, matched_count: matches.length, matches };
   });
 }
+
+/** Customers whose vendor list matches this vendor (shared customers), exact matches first. */
+export async function customersForVendor(c: PoolClient, vendorId: string) {
+  const v = (await c.query("select id, name, status from vendors where id=$1", [vendorId])).rows[0];
+  if (!v) return [];
+  const idx = [{ ...v, norm: normalizeName(v.name) }];
+  const links = (await c.query(`select cv.vendor_name, cu.id, cu.name, cu.stage, cu.main_items
+    from customer_vendors cv join customers cu on cu.id = cv.customer_id`)).rows as
+    { vendor_name: string; id: string; name: string; stage: Stage; main_items: string | null }[];
+  const best = new Map<string, { id: string; name: string; stage: Stage; main_items: string | null; kind: "exact" | "partial"; as: string }>();
+  for (const l of links) {
+    const m = matchVendor(l.vendor_name, idx);
+    if (!m) continue;
+    const prev = best.get(l.id);
+    if (!prev || (prev.kind === "partial" && m.kind === "exact")) {
+      best.set(l.id, { id: l.id, name: l.name, stage: l.stage, main_items: l.main_items, kind: m.kind, as: l.vendor_name });
+    }
+  }
+  return [...best.values()].sort((a, b) => (a.kind === b.kind ? a.name.localeCompare(b.name, "ko") : a.kind === "exact" ? -1 : 1));
+}

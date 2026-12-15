@@ -17,7 +17,7 @@ export default async function CustomerDetail({ params }: { params: Promise<{ id:
 
   return (
     <>
-      <PageHeader no="01" mark={cu.name} title="" sub={`주요 품목 · ${cu.main_items ?? "미입력"}${cu.website ? `  ·  ${cu.website}` : ""}`} action={<StageBadge stage={cu.stage} />} />
+      <PageHeader no="01" mark={cu.name} title="" sub={`주요 품목 · ${cu.main_items ?? "미입력"}${cu.website ? `  ·  ${cu.website}` : ""}`} action={<div className="flex items-center gap-4"><StageBadge stage={cu.stage} /><Link href={`/customers/${id}/proposal`} className={btnCls}>제안 메일 작성 →</Link></div>} />
 
       {/* Stage stepper */}
       <section className="bg-surface rounded-md p-5 mb-6">
