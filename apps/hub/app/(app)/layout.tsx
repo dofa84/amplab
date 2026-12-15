@@ -5,6 +5,7 @@ import { NavLink } from "@/components/NavLink";
 import { Logo } from "@/components/Logo";
 
 const NAV = [
+  { href: "/customers", label: "고객사 관리" },
   { href: "/vendors", label: "벤더사 관리" },
   { href: "/partners", label: "협력사 API 관리" },
   { href: "/self-api", label: "자체 API 관리" },

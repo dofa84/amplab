@@ -17,7 +17,7 @@ export default async function KeywordsPage() {
 
   return (
     <>
-      <PageHeader no="04" mark="검색" title="키워드" sub="등록한 키워드를 검색 매체에서 주기적으로 찾아, 새 업체를 벤더사 관리에 '검토' 상태로 올립니다." />
+      <PageHeader no="05" mark="검색" title="키워드" sub="등록한 키워드를 검색 매체에서 주기적으로 찾아, 새 업체를 벤더사 관리에 '검토' 상태로 올립니다." />
 
       <section className="bg-ink text-paper rounded-md px-7 py-6 mb-6 grid grid-cols-[1.4fr_1fr_1fr] gap-8 items-center">
         <div>

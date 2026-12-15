@@ -13,7 +13,7 @@ export default async function VendorDetail({ params }: { params: Promise<{ id: s
   const unverified = v.source === "auto_search" && !v.verified;
   return (
     <>
-      <PageHeader no="01" title={v.name} sub={v.website ?? undefined}
+      <PageHeader no="02" title={v.name} sub={v.website ?? undefined}
         action={<Badge tone={STATUS_TONE[v.status]}>{STATUS_LABEL[v.status]}</Badge>} />
       {unverified && (
         <p className="mb-6 text-sm border-l-4 border-caution bg-surface px-4 py-3">

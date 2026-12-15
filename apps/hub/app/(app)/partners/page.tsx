@@ -7,7 +7,7 @@ export default async function PartnersPage() {
   const vendors = await asOperator((c) => listPartnerVendors(c));
   return (
     <>
-      <PageHeader no="02" mark="협력사" title="API 관리" sub="'협력 중' 상태 업체만 표시됩니다. 업체를 열어 API 개발 단계·고객 공장 연결·자격증명을 관리합니다." />
+      <PageHeader no="03" mark="협력사" title="API 관리" sub="'협력 중' 상태 업체만 표시됩니다. 업체를 열어 API 개발 단계·고객 공장 연결·자격증명을 관리합니다." />
       <div className="grid grid-cols-2 gap-5">
         {vendors.map((v) => (
           <Link key={v.id} href={`/partners/${v.id}`} className="group bg-surface rounded-md p-6 hover:outline-2 hover:outline-ink transition">

@@ -19,7 +19,7 @@ export default async function PartnerDetail({ params }: { params: Promise<{ vend
   const { v, conns, factories } = data;
   return (
     <>
-      <PageHeader no="02" mark={v.name} title="연동 현황" sub="API 카탈로그 · 고객 공장별 연결 · 자격증명" />
+      <PageHeader no="03" mark={v.name} title="연동 현황" sub="API 카탈로그 · 고객 공장별 연결 · 자격증명" />
       <Card title="API 카탈로그 · 개발 단계" className="mb-6">
         <div className="grid grid-cols-3 gap-4">
           {STAGES.map((s, i) => (

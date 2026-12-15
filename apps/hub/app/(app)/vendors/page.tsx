@@ -11,7 +11,7 @@ export default async function VendorsPage({ searchParams }: { searchParams: Prom
   const href = (s?: string) => `/vendors?${new URLSearchParams({ ...(s ? { status: s } : {}), ...(sp.q ? { q: sp.q } : {}), ...(sp.category ? { category: sp.category } : {}) })}`;
   return (
     <>
-      <PageHeader no="01" mark="벤더사" title="관리" sub="연동 후보 벤더 발굴·컨택·계약 진행 관리" action={<div className="flex gap-2"><Link href="/vendors/import" className={`${ghostBtnCls} !h-9`}>엑셀 대량 등록</Link><ButtonLink href="/vendors/new">+ 업체 직접 등록</ButtonLink></div>} />
+      <PageHeader no="02" mark="벤더사" title="관리" sub="연동 후보 벤더 발굴·컨택·계약 진행 관리" action={<div className="flex gap-2"><Link href="/vendors/import" className={`${ghostBtnCls} !h-9`}>엑셀 대량 등록</Link><ButtonLink href="/vendors/new">+ 업체 직접 등록</ButtonLink></div>} />
       <div className="flex flex-wrap items-end justify-between gap-4 mb-5">
         <nav className="flex flex-wrap gap-x-5 gap-y-2 text-[15px]">
           {[{ k: undefined, label: "전체", n: all.length }, ...STATUSES.map((s) => ({ k: s, label: STATUS_LABEL[s], n: count(s) }))].map((t) => {

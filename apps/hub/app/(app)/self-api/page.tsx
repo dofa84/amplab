@@ -43,7 +43,7 @@ export default async function SelfApiPage() {
 
   return (
     <>
-      <PageHeader no="03" mark="자체" title="API 관리" sub="판틀 AI·외부 시스템이 허브의 표준화된 검사 데이터를 읽어 가는 REST API와 MCP 서버" />
+      <PageHeader no="04" mark="자체" title="API 관리" sub="판틀 AI·외부 시스템이 허브의 표준화된 검사 데이터를 읽어 가는 REST API와 MCP 서버" />
 
       <div className="grid grid-cols-4 gap-4 mb-6">
         <Stat label="활성 API 키" value={active.length} note={`폐기 ${keys.length - active.length}개`} />
