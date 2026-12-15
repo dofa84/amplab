@@ -24,6 +24,7 @@ export default async function KeywordsPage() {
           <p className="flex items-center gap-2 text-xs text-rule"><i className="inline-block size-2 bg-pg" />자동 검색 일정</p>
           <p className="text-2xl font-bold mt-1"><span className="bg-pg text-ink px-1">주 2회</span> 자동 검색</p>
           <p className="text-sm text-rule mt-1">{SCHEDULE_LABEL}</p>
+          <p className="mt-2 inline-flex items-center gap-1.5 text-[11px] text-caution"><i className="inline-block size-1.5 bg-caution" />데모: 일정·대상만 설정됨 · 실행 엔진(검색 API) 연결 전</p>
         </div>
         <div>
           <p className="text-xs text-rule">다음 실행</p>
@@ -87,7 +88,7 @@ export default async function KeywordsPage() {
 
       <Card title="실행 기록">
         {runs.length === 0
-          ? <p className="text-sm text-mute py-4">아직 자동 실행 기록이 없습니다. 다음 실행: {next[0] ? fmtRun(next[0]) : "-"}</p>
+          ? <p className="text-sm text-mute py-4">실행 엔진(검색 API) 연결 전이라 실행 기록이 없습니다. 연결 후 {SCHEDULE_LABEL}에 실행됩니다. 지금은 키워드별 &lsquo;지금 검색해 보기&rsquo; 링크로 확인하세요.</p>
           : (
             <ul className="text-sm">{runs.map((r) => (
               <li key={r.id} className="flex gap-6 border-b border-line py-2">
