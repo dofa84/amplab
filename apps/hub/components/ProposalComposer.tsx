@@ -25,7 +25,7 @@ export function ProposalComposer({ kind, id, draft, from, backHref, backLabel, a
       <section className="border-l-4 border-pg bg-surface px-6 py-5">
         <p className="text-lg font-bold">제안 메일을 컨택 기록에 저장했습니다.</p>
         <p className="text-sm text-sub mt-1"><b className="text-bad">데모 환경이라 실제로 발송되지 않았습니다.</b> 받는 사람: {to.map((r) => r.email).join(", ") || "-"} · 첨부: {attach ? attachment.name : "없음"}</p>
-        {attach && <p className="text-xs text-sub mt-1">&lsquo;메일 앱에서 열기&rsquo;는 첨부를 넘길 수 없습니다. 메일 앱에서 보낼 땐 {attachment.name}을 내려받아 직접 첨부하세요.</p>}
+        {attach && <p className="text-xs text-sub mt-1">&lsquo;메일 앱에서 열기&rsquo;는 첨부를 넘길 수 없습니다. 메일 앱에서 보낼 땐 {attachment.name} 파일을 내려받아 직접 첨부하세요.</p>}
         <div className="flex gap-2 mt-4">
           <Link href={backHref} className={btnCls}>{backLabel}로 돌아가기 →</Link>
           <a href={mailtoHref(to, subject, body)} className={ghostBtnCls}>내 메일 앱에서 실제로 보내기</a>
