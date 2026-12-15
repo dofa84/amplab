@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { PROPOSAL_ATTACHMENT } from "@/lib/proposalAttachment";
 import { asOperator, requireOperator } from "@/lib/session";
 import { getVendor } from "@/lib/vendors";
 import { customersForVendor } from "@/lib/customers";
@@ -19,7 +20,7 @@ export default async function VendorProposal({ params }: { params: Promise<{ id:
   return (
     <>
       <PageHeader no="02" mark="제휴 제안" title={`메일 · ${data.v.name}`} sub={`공동 고객사 ${data.shared.length}곳을 근거로 한 API 연동 제휴 초안입니다. 고객사 이름은 외부 업체에 노출하지 않고 수만 씁니다.`} />
-      <ProposalComposer kind="vendor" id={id} draft={draft} from={op.email} backHref={`/vendors/${id}`} backLabel="벤더사" />
+      <ProposalComposer kind="vendor" id={id} draft={draft} from={op.email} backHref={`/vendors/${id}`} backLabel="벤더사" attachment={{ name: PROPOSAL_ATTACHMENT.name, size: PROPOSAL_ATTACHMENT.size, href: PROPOSAL_ATTACHMENT.href }} />
     </>
   );
 }

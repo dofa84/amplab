@@ -1,0 +1,52 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+@page{size:A4;margin:18mm 18mm 20mm}
+*{box-sizing:border-box}body{font-family:Pretendard,sans-serif;color:#2a2f34;font-size:10.5pt;line-height:1.65;margin:0}
+.demo{border:1.5px solid #d6402f;color:#d6402f;font-weight:700;font-size:9pt;padding:6px 10px;margin-bottom:14px}
+.kicker{font-size:9pt;color:#5f6870;letter-spacing:.08em}
+h1{font-size:24pt;margin:4px 0 6px;letter-spacing:-.02em}
+.mark{background:linear-gradient(transparent 55%,#00e980 55%)}
+h2{font-size:13pt;margin:22px 0 8px;padding-top:8px;border-top:2px solid #2a2f34}
+h2 span{color:#00a35a;margin-right:8px}
+table{width:100%;border-collapse:collapse;font-size:9.5pt}th,td{border-bottom:1px solid #d3d3cd;padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#eeeeea;font-weight:700}
+.note{background:#f6f6f2;border-left:4px solid #e6c700;padding:8px 12px;font-size:9.5pt}
+.pb{page-break-before:always}
+.foot{margin-top:24px;font-size:8.5pt;color:#949494;border-top:1px solid #d3d3cd;padding-top:8px}
+ul{padding-left:18px;margin:6px 0}li{margin:2px 0}
+</style></head><body>
+<div class="demo">데모용 가상 문서 · 실제 제안서가 아닙니다 · 수치·일정·조건은 예시이며 어떠한 약정도 아닙니다</div>
+<p class="kicker">PROPOSAL · DEMO</p>
+<h1><span class="mark">식품 공정 AI 검사 데이터</span><br>MES 연동 제안</h1>
+<p style="color:#5f6870">벤더 API 허브를 통한 비전검사 결과의 MES 연동 · 2주 PoC 제안 (예시)</p>
+
+<h2><span>01</span>제안 배경</h2>
+<p>식품 공장의 비전·X-ray·금속검출 장비는 각자의 화면과 파일에 결과를 남기는 경우가 많아, 품질 담당자가 불량 유형과 추이를 MES에서 한 번에 보기 어렵습니다. 본 제안은 장비 벤더의 API를 허브 한 곳에서 연결해, 검사 결과를 MES의 라인·제품 단위로 모아 보는 것을 목표로 합니다.</p>
+<div class="note">본 문서에는 효과 수치(불량률 개선 %, 비용 절감액 등)를 넣지 않았습니다. 효과는 PoC에서 고객사의 실제 데이터로 함께 측정합니다.</div>
+
+<h2><span>02</span>연동 범위</h2>
+<table><tr><th style="width:28%">항목</th><th>내용</th></tr>
+<tr><td>연동 방식</td><td>벤더 REST API 또는 파일(CSV) 수집 → 허브 → MES. 허브는 MCP 엔드포인트로도 같은 데이터를 제공합니다.</td></tr>
+<tr><td>제공 데이터</td><td>공장·라인 목록, 불량 유형 코드, 기간별 검사 요약(검사 수·불량 수·유형별 건수)</td></tr>
+<tr><td>자격증명 관리</td><td>고객사 동의 기록 후 등록, 암호화 저장·마스킹 표시, 만료 알림·교체·폐기 이력</td></tr>
+<tr><td>권한</td><td>읽기 전용 범위(scope)로 발급, 호출 기록 보관</td></tr></table>
+
+<h2><span>03</span>2주 PoC 진행안 (예시)</h2>
+<table><tr><th style="width:18%">기간</th><th>활동</th><th style="width:26%">고객사 협조</th></tr>
+<tr><td>1주차 전반</td><td>대상 라인 1개 선정, 장비·API 현황 확인</td><td>담당자 1명, 장비 목록</td></tr>
+<tr><td>1주차 후반</td><td>읽기 전용 키로 연결, 데이터 매핑</td><td>API 키 발급 (읽기 전용)</td></tr>
+<tr><td>2주차</td><td>MES 화면에 라인별 검사 요약 표시, 실사용</td><td>품질 담당자 피드백</td></tr>
+<tr><td>종료</td><td>결과 공유, 확대 여부 결정</td><td>30분 리뷰 미팅</td></tr></table>
+
+<h2 class="pb"><span>04</span>보안 · 데이터 원칙</h2>
+<ul><li>고객사 키는 고객사 동의 기록 없이 등록하지 않습니다.</li>
+<li>키는 암호화해 저장하고 화면에는 끝 4자리만 표시합니다.</li>
+<li>PoC 종료 시 고객사 요청에 따라 키 폐기 및 수집 데이터 삭제를 확인합니다.</li>
+<li>다른 고객사의 정보는 제안·보고 자료에 포함하지 않습니다.</li></ul>
+
+<h2><span>05</span>다음 단계</h2>
+<p>30분 화상 미팅에서 대상 라인과 장비 현황을 함께 확인하고, PoC 시작 일정을 정하는 것을 제안드립니다.</p>
+
+<div class="foot">벤더 API 허브 · 데모 · 이 문서는 시연용으로 생성된 가상 자료입니다.</div>
+</body></html>

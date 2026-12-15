@@ -113,3 +113,8 @@ API 문서나 샌드박스 계정을 받을 수 있을지, 30분 정도 통화 �
 export function mailtoHref(to: Recipient[], subject: string, body: string) {
   return `mailto:${to.map((r) => r.email).join(",")}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
+
+/** Text saved to contact history on a demo "send" (nothing is mailed). */
+export function proposalLogText(to: string[], subject: string, body: string, attachments: string[]) {
+  return `[제안 메일 · 데모, 실제 미발송]\n받는 사람: ${to.join(", ") || "-"}\n첨부: ${attachments.join(", ") || "없음"}\n제목: ${subject}\n\n${body}`;
+}
